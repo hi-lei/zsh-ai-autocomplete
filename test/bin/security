@@ -1,0 +1,7 @@
+#!/bin/zsh -f
+# Stands in for macOS `security` in tests, so no test ever touches a real Keychain.
+# It records its arguments and what it is given on standard input.
+[[ -n ${ZAC_FAKE_DIR-} ]] || exit 1
+print -r -- "$*" >> $ZAC_FAKE_DIR/security-args
+[[ $1 == -i ]] && command cat >> $ZAC_FAKE_DIR/security-stdin
+exit 0

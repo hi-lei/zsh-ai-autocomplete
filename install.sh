@@ -136,8 +136,17 @@ if [[ -z $key_command ]]; then
   ask "   Choice" 1; choice=$REPLY
   case $choice in
     (1)
-      say "   Type or paste the key. It is not shown."
-      command security add-generic-password -U -s $keychain_service -a $USER -w
+      # Read here and handed over on standard input: the prompt of `security` keeps only the first 128
+      # characters of a key, and an argument would show in the process list.
+      local key
+      read -rs "key?   Type or paste the key. It is not shown: " || key=
+      print
+      if [[ -z $key || $key == *[[:space:]\'\"\\]* ]]; then
+        print -u2 -r -- "install.sh: the key is empty or has a space, quote or backslash in it; use choice 2 or 3"
+        return 2
+      fi
+      print -r -- "add-generic-password -U -s $keychain_service -a $USER -w \"$key\"" | command security -i
+      key=
       key_command="security find-generic-password -s $keychain_service -w"
       ;;
     (2)

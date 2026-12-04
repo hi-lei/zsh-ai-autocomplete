@@ -32,3 +32,4 @@ The first version.
   substitution, no longer lands as a live redirection (the command arrives commented out); a key with a known
   prefix is masked inside a longer word; `install.sh` refuses a startup file whose block has no end marker; a
   request that is not about Kubernetes is sent only the context names it mentions.
+- `install.sh` stores a Keychain key whole: the prompt of `security` kept only the first 128 characters of a longer key, which the service then rejected.

@@ -106,3 +106,15 @@ install --base-url https://m.example.test/v1 --model m --key-command k --yes --n
 ok 'install refuses a block with no end' "$?|$(<$rc)" "1|$before"
 install --uninstall --yes >/dev/null 2>&1
 ok 'uninstall refuses it too' "$?|$(<$rc)" "1|$before"
+
+# The Keychain choice. The key is read here and handed to `security` on standard input: its own prompt keeps
+# only the first 128 characters, and an argument would show in the process list.
+rc=$home/keychain/.zshrc; mkdir -p $home/keychain
+long=${(l:259::REPLACE_ME_KEY_:):-}
+print -r -- $'1\n'$long | PATH=$ZAC_ROOT/test/bin:$PATH install --base-url https://m.example.test/v1 --model m --yes --no-check --no-history >/dev/null 2>&1
+ok 'the keychain choice installs' "$?" 0
+[[ "$(<$ZAC_FAKE_DIR/security-stdin)" == *"-w \"$long\""* ]]; ok 'a 259-character key reaches the keychain whole' "$?" 0
+[[ "$(<$ZAC_FAKE_DIR/security-args)" == *REPLACE_ME* ]];      ok 'the key is not an argument' "$?" 1
+[[ "$(<$rc)" == *REPLACE_ME* ]];                               ok 'the key is not in the startup file' "$?" 1
+print -r -- $'1\nbad"key' | PATH=$ZAC_ROOT/test/bin:$PATH install --base-url https://m.example.test/v1 --model m --yes --no-check --no-history >/dev/null 2>&1
+ok 'a key with a quote in it is refused' "$?" 2
