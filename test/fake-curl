@@ -1,0 +1,16 @@
+#!/bin/zsh -f
+# Stands in for curl in tests. Saves what it was given under $ZAC_FAKE_DIR and answers from files there:
+#   response  the body to print (default: a canned command)    status  the HTTP status (default 200)
+#   exit      the exit status to end with                      delay   seconds to wait first
+local dir=$ZAC_FAKE_DIR arg header_file
+print -rl -- "$@" > $dir/args
+for arg in "$@"; do [[ $arg == @/* ]] && header_file=${arg#@}; done
+[[ -n $header_file ]] && cat $header_file > $dir/header
+cat > $dir/body
+print -r -- $(( $(cat $dir/calls 2>/dev/null) + 1 )) > $dir/calls
+[[ -r $dir/delay ]] && sleep $(<$dir/delay)
+[[ -r $dir/exit ]] && exit $(<$dir/exit)
+if [[ -r $dir/response ]]; then cat $dir/response; else
+  print -r -- '{"choices":[{"message":{"content":"{\"command\": \"kubectl get pods\", \"risk\": \"read\", \"note\": \"\"}"}}]}'
+fi
+print -rn -- $'\n'"$(cat $dir/status 2>/dev/null || print 200)"

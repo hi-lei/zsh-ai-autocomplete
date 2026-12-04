@@ -1,0 +1,9 @@
+#!/bin/zsh -f
+# Stands in for kubectl in tests, so no test ever reads a real kubeconfig or reaches a cluster.
+# It answers the two local lookups the plugin makes and refuses everything else.
+[[ -n ${ZAC_FAKE_DIR-} ]] && print -r -- "$*" >> $ZAC_FAKE_DIR/kubectl-calls
+case "$*" in
+  ('config get-contexts -o name') print -l kind-local platform-west-prod fixture-west-prod-fqdn fixture-east-prod fixture-west-staging fixture-west-prod ;;
+  ('config current-context') print fixture-west-staging ;;
+  (*) print -u2 "stand-in kubectl: not available in tests: $*"; exit 1 ;;
+esac

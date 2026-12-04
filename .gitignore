@@ -1,0 +1,5 @@
+*.zwc
+.DS_Store
+__pycache__/
+# The demo recording setup stays local; only the finished GIF, docs/demo.gif, is tracked.
+vhs/
