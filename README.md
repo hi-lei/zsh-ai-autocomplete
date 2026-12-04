@@ -30,7 +30,8 @@ A command that needs a secret arrives with a placeholder for you to fill in:
 It works beside [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) and
 zsh-syntax-highlighting, and does not need either. It is not affiliated with those projects.
 
-Status: early. macOS, zsh 5.9 or later.
+Status: early. Developed and tested on macOS with zsh 5.9 or later. Nothing in the plugin is tied to macOS
+except the installer's Keychain choice, but it has not been tested on Linux.
 
 ## Security comes first
 

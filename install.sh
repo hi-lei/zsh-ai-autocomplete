@@ -129,11 +129,16 @@ if [[ -z $model ]]; then
 fi
 if [[ -z $key_command ]]; then
   say "3. The API key. It is never written to your startup file. Where should it come from?"
-  say "   1) the macOS Keychain: you type the key once now and it is stored there"
+  # The Keychain is offered only where its tool exists, which is macOS.
+  local choice name default=2
+  if (( $+commands[security] )); then
+    say "   1) the macOS Keychain: you type the key once now and it is stored there"
+    default=1
+  fi
   say "   2) an environment variable you already set"
-  say "   3) a command that prints it"
-  local choice name
-  ask "   Choice" 1; choice=$REPLY
+  say "   3) a command that prints it, such as one that reads your password manager"
+  ask "   Choice" $default; choice=$REPLY
+  (( $+commands[security] )) || [[ $choice != 1 ]] || choice=none
   case $choice in
     (1)
       # Read here and handed over on standard input: the prompt of `security` keeps only the first 128
@@ -156,7 +161,7 @@ if [[ -z $key_command ]]; then
     (3)
       until [[ -n $key_command ]]; do ask "   Command"; key_command=$REPLY; done
       ;;
-    (*) print -u2 -r -- "install.sh: choose 1, 2 or 3"; return 2 ;;
+    (*) print -u2 -r -- "install.sh: choose one of the numbers listed"; return 2 ;;
   esac
 fi
 
