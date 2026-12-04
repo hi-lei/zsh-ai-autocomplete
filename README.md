@@ -17,6 +17,9 @@ key being pressed. Ctrl + J does everything Ctrl + Enter does, in every terminal
 ❯ find . -type f -size +100M -mtime -7                              [Enter]
 ```
 
+Confirming puts the command in your line and Enter runs it: two steps, so nothing runs before you have seen
+it there. With the opt-in `ZAC_RUN=read-only`, confirming a command that only reads runs it at once.
+
 A command that needs a secret arrives with a placeholder for you to fill in:
 
 ```
